@@ -1,0 +1,713 @@
+1. Executive Summary
+Clothe is a mobile-first app that builds a practical digital twin of a user’s body and wardrobe so they can make better clothing decisions with less guesswork. It combines body measurements (with confidence ranges), a realistic-but-performant 3D avatar, structured garment data, and fit reasoning to answer concrete questions: “Will this jacket restrict my shoulders?”, “Are these sleeves too short for me?”, and “Can I style this with what I already own?”
+
+What makes Clothe different from standard virtual try-on apps is that the system does not rely on visuals alone. It pairs visual preview with numerical fit intelligence and explicit uncertainty. Most try-on products prioritize novelty and flattering renderings; Clothe prioritizes decision quality: fit risk by body region, explanation of why, and what to do next (size up, alternate cut, or skip).
+
+MVP includes: smartphone body capture flow, confidence-bounded measurement profile, customizable avatar, owned wardrobe input, garment normalization, fit assessment for selected categories (tops, jackets, pants), manual and auto outfit generation, and limited nearby shopping with quality-gated listings. MVP does not include physics-grade cloth simulation, full retailer coverage, real-time drape for all fabrics, or guaranteed centimeter-level accuracy on every phone.
+
+2. Product Vision
+Long-term vision: Clothe becomes the most trusted personal fit-aware style operating system—combining body intelligence, wardrobe memory, cross-brand sizing normalization, and explainable recommendations—to improve how people buy, wear, and combine clothing across online and physical retail.
+
+First-stage vision: ship a reliable mobile product that helps one person on one phone accurately understand likely fit outcomes, organize what they own, and generate better daily looks with transparent confidence scoring.
+
+3. Problem Statement
+People struggle to buy and style clothing because tagged size is weak signal and body proportions dominate real fit outcomes. Retailer sizing is inconsistent across brands, lines, and even seasons. Shoppers waste money and confidence on trial-and-error purchases and returns. Existing virtual try-on experiences often look impressive but fail operationally: they do not separate intended looseness from bad fit, do not provide region-specific explanations, and overstate certainty.
+
+Clothe solves five core problems:
+1) Fit uncertainty before purchase.
+2) Inconsistent sizing systems across retailers.
+3) Proportion mismatch not captured by “S/M/L” tags.
+4) Wardrobe under-utilization due to poor combination planning.
+5) Low trust in existing fashion AI due to opaque, flattering, or ad-driven recommendations.
+
+4. Target Users
+1) Style-conscious consumers
+- Pain points: wants polished looks, but outfit planning is time-consuming; fears repeating low-performing combinations.
+- Willingness to pay: moderate to high for confidence, speed, and premium styling utility.
+- Why Clothe matters: delivers intent-based looks using body-aware silhouette logic and wardrobe context.
+
+2) Fit-frustrated online shoppers
+- Pain points: frequent returns, inconsistent fit across brands, poor size chart usability.
+- Willingness to pay: moderate; strong ROI if returns and bad purchases drop.
+- Why Clothe matters: region-level fit risk + size/cut alternatives before checkout.
+
+3) Intentional wardrobe builders
+- Pain points: overbuying, closet clutter, missing capsule coherence.
+- Willingness to pay: moderate for planning and utilization tools.
+- Why Clothe matters: merges owned items and purchasable items into coherent looks and identifies gaps.
+
+4) Future B2B retail/fashion partners
+- Pain points: high returns, weak sizing conversion, poor personalization.
+- Willingness to pay: high if integration reduces returns and increases conversion.
+- Why Clothe matters: provides fit prediction APIs and aggregated fit intelligence (privacy-safe).
+
+5. User Jobs To Be Done
+1) When I’m dressing for a specific event, I want complete outfit options from my own wardrobe first, so I can decide quickly without second-guessing.
+2) When I evaluate a garment online or nearby, I want to know likely fit failures by body region before I buy, so I avoid costly returns.
+3) When I add a new item, I want to see which owned pieces it pairs with, so purchases improve my full wardrobe, not just one look.
+4) When my body changes over time, I want measurement updates and revised fit guidance, so recommendations stay accurate.
+5) When confidence is low, I want explicit uncertainty and fallback advice, so I can make informed choices.
+
+6. Core Product Principles
+1) Honesty over false precision: always show confidence ranges and data quality.
+2) Explainability over black-box outputs: every recommendation includes reasons.
+3) Utility over novelty: reduce decision time, returns risk, and wardrobe waste.
+4) Trust over ad bias: no paid ranking that overrides fit/style quality.
+5) Progressive accuracy: collect better data over time without forcing high-friction flows.
+6) Human override always available: manual edits trump model assumptions.
+
+7. Scope Boundaries
+Clothe is:
+- A personal fit-and-style decision system with avatar visualization and wardrobe intelligence.
+- A hybrid of measurement analytics, structured garment modeling, and recommendation logic.
+
+Clothe is not:
+- A medical body scanner.
+- A guaranteed exact cloth simulator for all materials.
+- A social media avatar toy.
+- A generic e-commerce marketplace dependent on sponsored placements.
+
+MVP exclusions (intentional):
+- Real-time high-fidelity cloth physics.
+- Full footwear/accessory fit science.
+- Full men/women/kids universal category coverage at launch.
+- Deep retailer ERP integrations requiring long enterprise sales cycles.
+- On-device full ML training.
+
+8. End-to-End User Flow
+1) Onboarding
+- User selects goals: “better fit”, “style planning”, “shop smarter”.
+- Enters baseline profile (height, usual sizes, style preferences).
+- Friction: users fear long setup. Mitigation: 5-minute quick-start mode with incremental completion.
+
+2) Body Capture
+- Guided front/side capture with pose overlays and distance checks.
+- Device calibrates using known references (floor plane + height + optional card-size object).
+- Friction: lighting/clothing quality. Mitigation: real-time capture quality warnings.
+
+3) Avatar Generation
+- Build parametric body model + texture approximation.
+- User adjusts likeness sliders separately from measurement truth.
+- Friction: uncanny result. Mitigation: “visual likeness” and “fit model” shown as separate layers.
+
+4) Wardrobe Setup
+- Fast-add owned garments via manual quick form + photo.
+- Optional barcode/label scan if available.
+- Friction: cataloging burden. Mitigation: start with top 15 most-used items.
+
+5) Add New Garments
+- Import from URL, retailer listing, or in-app search.
+- Normalize sparse listing data into canonical schema with confidence score.
+
+6) Fit View
+- For each garment/user-size combo: overall fit status + region breakdown (shoulder, chest, waist, hip, sleeve, rise, inseam, length).
+- Show “likely issue”, severity, confidence, and corrective action.
+
+7) Look Generation
+- User selects intent (work, date, weekend, weather).
+- Engine proposes 3–5 looks: owned-only and owned+buy variants.
+
+8) Shopping Decision
+- Nearby physical + online options merged.
+- Low-data listings are labeled “insufficient fit data” and de-prioritized.
+
+9) Save & Feedback
+- User saves looks, logs wears, rates outcomes, and reports real-world fit.
+- Feedback updates preference and brand sizing profiles.
+
+9. Functional Modules
+1) Onboarding Module
+- Inputs: account data, goals, basic profile.
+- Outputs: initialized PreferenceProfile, setup checklist.
+- Dependencies: auth, profile DB.
+- Complexity: Low.
+
+2) Scan/Capture Module
+- Inputs: guided photos/video + device metadata.
+- Outputs: ScanSession, quality metrics, body landmarks.
+- Dependencies: mobile camera SDK, CV service.
+- Complexity: High.
+
+3) Avatar Rendering Module
+- Inputs: body shape params, texture proxies, pose states.
+- Outputs: interactive avatar scenes.
+- Dependencies: 3D runtime, CDN assets.
+- Complexity: High.
+
+4) Wardrobe Module
+- Inputs: manual entries, photos, scans.
+- Outputs: WardrobeItem records + garment metadata confidence.
+- Dependencies: catalog parser/classifier.
+- Complexity: Medium.
+
+5) Garment Library Module
+- Inputs: retailer feeds/manual data.
+- Outputs: normalized Garment + Variant objects.
+- Dependencies: ETL, mapping rules.
+- Complexity: High.
+
+6) Fit Scoring Module
+- Inputs: MeasurementSet, garment dimensions, cut/stretch priors.
+- Outputs: FitAssessment with regional explanations/confidence.
+- Dependencies: fit engine, brand normalization.
+- Complexity: High.
+
+7) Outfit Generator Module
+- Inputs: user intent, weather, wardrobe, fit-safe candidates.
+- Outputs: ranked outfits + rationale.
+- Dependencies: rules engine + rec models.
+- Complexity: Medium-High.
+
+8) Retailer Discovery Module
+- Inputs: location, category, size, preferences.
+- Outputs: nearby + online listings with quality scores.
+- Dependencies: maps/inventory APIs.
+- Complexity: Medium.
+
+9) Recommendation Memory Module
+- Inputs: feedback events and behavior logs.
+- Outputs: updated preference vectors and exclusions.
+- Dependencies: analytics pipeline.
+- Complexity: Medium.
+
+10) Account/Data/Privacy Module
+- Inputs: consent, data deletion requests, auth events.
+- Outputs: policy-compliant access, retention controls.
+- Dependencies: IAM, audit logs.
+- Complexity: Medium.
+
+10. Avatar System
+Decision: hybrid parametric + mesh refinement.
+- Base body uses parametric model (e.g., SMPL-like topology) for consistent measurement mapping.
+- Mesh refinement from capture landmarks improves silhouette plausibility.
+- Texture uses photo-derived approximation with privacy filters (no raw sensitive texture required for MVP).
+
+Data sources:
+- Guided front/side captures.
+- User-declared height/weight/sex-at-birth or body-type option (optional but useful).
+- Landmark confidence metrics.
+
+Posture estimation:
+- Detect neutral standing posture and common deviations (anterior pelvic tilt, rounded shoulders) at coarse level.
+- Store posture class for visualization and fit heuristics (e.g., jacket front length sensitivity).
+
+Animation states required in MVP:
+- Neutral stand, quarter turn, walk loop, seated approximation.
+- Purpose: inspect silhouette and hem/sleeve behavior visually, not dynamic drape physics.
+
+Realism vs performance:
+- Mobile target: 30+ FPS on mid-tier phones.
+- Use LOD meshes, baked lighting, optional cloud-rendered stills for high-fidelity snapshots.
+
+Critical separation:
+- Visual avatar is communication layer.
+- Measurement truth resides in BodyProfile/MeasurementSet with uncertainty.
+- Fit decisions use numerical model first, avatar visuals second.
+
+11. Body Measurement System
+Priority measurements (MVP):
+- Height, shoulder width, chest/bust circumference, underbust (if relevant), waist circumference, high hip, hip circumference, torso length, sleeve length, inseam, outseam, thigh circumference, neck circumference.
+
+Capture approach:
+- CV landmark extraction + anthropometric regression.
+- User-assisted calibration prompts (camera distance, pose correctness).
+- Optional manual tape-entry for key fields when confidence low.
+
+Confidence handling:
+- Every measurement stores value, confidence interval, source type, and timestamp.
+- Confidence tiers: High (>0.8), Medium (0.5–0.8), Low (<0.5).
+
+Fallback/manual correction:
+- User can override any value.
+- Corrections are tagged and weighted higher than low-confidence estimates.
+
+Measurement types:
+- measured_value: directly from user tape/manual input.
+- estimated_value: from CV regression.
+- user_corrected_value: adjusted by user after estimate.
+- inferred_value: derived from correlated fields (last resort).
+
+12. Wardrobe Digitization System
+Ingestion paths:
+1) Manual quick-add (required for MVP)
+- Category, brand, tagged size, color, optional photo.
+2) Photo capture
+- CV pre-fills category/color/pattern/style tags with user confirmation.
+3) Barcode/label scan
+- Parse SKU/UPC when available; fallback to manual.
+4) Retail order import (Phase 2)
+- OAuth connectors where available.
+5) Email receipt parsing (Phase 3)
+- Explicit user permission; parse sender templates.
+
+MVP required fields per owned item:
+- Category, tagged size, fit feel (tight/ok/loose user label), brand, primary color, ownership status.
+Optional MVP fields:
+- Fabric %, exact dimensions, purchase date, price.
+
+13. Garment Data Model
+Canonical schema fields:
+- identity: garment_id, brand, model_name, model_code.
+- classification: category, subcategory, gender_target, style_tags.
+- sizing: tagged_size, locale_size_system, normalized_size_index.
+- construction: cut (slim/regular/relaxed/oversized), silhouette, rise, length_type.
+- material: fabric composition, stretch class (none/low/med/high), thickness.
+- dimensions: garment measurements by region if available.
+- aesthetics: color, pattern, seasonality, formality score.
+- commerce: source retailer, price, currency, stock status, return policy, listing URL.
+- ownership: owned/wishlist/candidate.
+- data_quality: field-level confidence + overall data_quality_score.
+
+Size normalization:
+- BrandSizingProfile maps tagged sizes to expected body-measure ranges by category.
+- Use probabilistic bins, not deterministic conversion charts.
+- Example: “M” in Brand A tops maps to chest 96–102 cm high-likelihood, sleeve 60–63 cm moderate-likelihood.
+
+14. Fit Intelligence Engine
+Core method:
+- Compute ease = garment_dimension - body_measurement for each region.
+- Compare ease against category+cut-specific target ranges (e.g., blazer shoulder ease low, hoodie chest ease high).
+- Adjust by fabric stretch and intended silhouette.
+- Produce region fit status: restrictive / close / ideal / relaxed / excessive.
+
+Style-intended looseness vs mismatch:
+- Oversized intent recognized via cut metadata + silhouette rules.
+- If garment is intentionally oversized but critical anchors (shoulder seam, rise) fail beyond threshold, mark as “stylized but structurally risky.”
+
+Regional evaluation in MVP:
+- Tops/jackets: shoulder, chest, waist, sleeve length, torso length.
+- Pants: waist, hip, thigh, rise, inseam.
+
+Human-readable output examples:
+- “Sleeves likely short by ~2.3 cm (medium confidence).”
+- “Shoulder width likely restrictive; arm raise comfort may be limited.”
+- “Waist fit acceptable, but torso length likely long for your proportions.”
+- “This appears intentionally oversized; chest looseness is expected, not a fit defect.”
+
+Fit confidence score:
+- Composite of measurement confidence, garment data quality, brand profile strength, and model certainty.
+- 0–100 with bands:
+  - 80–100: High confidence fit guidance.
+  - 55–79: Usable with caution.
+  - <55: Insufficient certainty; request manual checks.
+
+Fit explanation schema:
+- overall_score
+- confidence_score
+- region_results[] {region, delta_cm, status, severity, confidence, explanation, suggestion}
+- intent_adjustments[]
+- uncertainty_reasons[]
+
+15. Look Generation Engine
+Manual mode:
+- User pins anchor item (e.g., jacket), selects intent + weather + formality.
+- Engine filters compatible pieces from wardrobe and suggests complements.
+
+Automatic mode:
+- Generate ranked outfits from owned items first, then owned+buy candidates.
+
+Ranking inputs:
+- User intent/occasion.
+- Weather and temperature range.
+- Fit-safe set from fit engine.
+- Color harmony rules (complementary/analogous/neutral balancing).
+- Silhouette balance using body proportions (e.g., volume top vs slim bottom).
+- User likes/dislikes and historical success.
+
+Recommendation strategy by phase:
+- MVP: hybrid rules + light learning-to-rank features (no deep end-to-end model required).
+- Phase 2+: contextual bandit/ranking model for personalization.
+
+16. Nearby Shopping & Retail Integration
+Operational “nearby”:
+- Default radius 10–25 km configurable by transport mode.
+- Merge physical store stock signals (if available) with online listings.
+
+Integration approach:
+- Priority: affiliate APIs and partner feeds.
+- Secondary: structured scraping where legally permitted.
+- Each listing passes data quality gate before being recommendable.
+
+Quality thresholds (MVP recommendable):
+- Must have: category, brand, tagged size options, price, image, return policy.
+- Preferred: garment dimensions, cut metadata, fabric composition.
+
+Low-quality data behavior:
+- Keep searchable but not top-recommended.
+- Label: “Limited fit confidence due to missing garment specs.”
+- Offer manual measurement checklist for user verification in-store.
+
+17. Personalization & Learning System
+Signals captured:
+- Liked/saved outfits.
+- Rejected recommendations with reason tags.
+- Purchases and return outcomes (when available).
+- Wear frequency logs and repeated combinations.
+- User edits to generated looks.
+
+Learning design:
+- Maintain PreferenceProfile with explicit weights (palette, silhouette, fit tolerance, formality drift).
+- Update BrandSizingProfile from reported fit outcomes.
+- Use explainable feature contributions in recommendation logs.
+
+Non-opaque requirement:
+- Every recommendation card includes “Why this” bullets (fit-safe, weather match, style preference match, wardrobe gap fill).
+
+18. UX/UI System
+Primary screens:
+1) Home: daily outfit prompt + weather-aware suggestions.
+2) Avatar & Fit Lab: avatar controls, fit overlays, region diagnostics.
+3) Wardrobe: grid/list with filters and usage stats.
+4) Discover: nearby and online listings with confidence badges.
+5) Outfit Studio: manual builder + auto-generated looks.
+6) Profile & Data Trust Center: measurement confidence, privacy controls.
+
+Navigation:
+- Bottom nav with Home, Wardrobe, Studio, Discover, Profile.
+- Fit details accessible from any garment card.
+
+Confidence communication:
+- Use clear badges: High / Medium / Low confidence.
+- Show “why confidence is low” inline, not hidden.
+
+Garment comparison:
+- Side-by-side compare for up to 3 items with region deltas and returnability.
+
+Tone:
+- Premium but bluntly practical.
+- Language avoids flattery; focuses on outcomes and tradeoffs.
+
+19. Technical Architecture
+Mobile frontend:
+- React Native (TypeScript) for iOS/Android shared velocity.
+- Native modules for camera capture and 3D rendering performance-critical paths.
+
+3D rendering stack:
+- Use Unity-as-a-Library embedded view OR React Native + native SceneKit/Filament bridge (decision gate in spike).
+- Start with performant avatar viewer, not full cloth simulation.
+
+Backend:
+- Python FastAPI services for fit/recommendation orchestration.
+- Node/TypeScript BFF optional for mobile aggregation.
+
+Databases:
+- PostgreSQL for transactional core entities.
+- Redis for caching recommendation/fetch results.
+- OpenSearch for garment and listing retrieval.
+
+Storage:
+- Object storage (S3-compatible) for images, scan artifacts, model assets.
+- CDN for avatar/garment media delivery.
+
+Analytics:
+- Event pipeline via Segment/Snowplow -> warehouse (BigQuery/Snowflake).
+
+Integration layer:
+- Adapter microservice per retailer/feed.
+- Schema normalization + quality scoring workers.
+
+Auth:
+- Cognito/Auth0/Supabase Auth with email+social login, MFA optional.
+
+Admin tooling:
+- Internal web console for garment data QA, fit rules tuning, and support audit.
+
+20. AI/ML Components
+1) Body measurement extraction
+- Input: capture images/video + device metadata.
+- Output: landmark set + estimated measurements + uncertainty.
+- Method: CV keypoint detection + anthropometric regression.
+- Data needs: labeled body landmarks and measurement ground truth dataset.
+- MVP: Yes.
+
+2) Body shape reconstruction
+- Input: landmarks + profile attributes.
+- Output: parametric body shape coefficients.
+- Method: optimization over parametric human model.
+- Data needs: scan-to-shape training pairs.
+- MVP: Yes (coarse).
+
+3) Garment classification
+- Input: garment photos/text listing.
+- Output: category, color, pattern, style tags.
+- Method: multimodal classifier + rule post-processing.
+- Data needs: labeled fashion datasets + internal corrections.
+- MVP: Yes (basic tags).
+
+4) Fit prediction
+- Input: body measurements + garment specs + brand priors.
+- Output: region fit statuses + deltas + confidence.
+- Method: hybrid rules + probabilistic model.
+- Data needs: garment dimension data and fit feedback labels.
+- MVP: Yes.
+
+5) Style recommendation
+- Input: intent, weather, wardrobe graph, preferences.
+- Output: ranked outfits.
+- Method: rules + learning-to-rank (later).
+- Data needs: user interaction and outfit outcome logs.
+- MVP: Rules-first.
+
+6) Similarity search
+- Input: garment embedding query.
+- Output: nearest alternatives.
+- Method: vector embeddings + ANN index.
+- Data needs: image/text corpus.
+- MVP: Later (Phase 2).
+
+7) Feedback learning
+- Input: FeedbackEvent stream.
+- Output: updated user/brand profiles.
+- Method: online feature updates + periodic retraining.
+- Data needs: longitudinal outcomes.
+- MVP: Partial (batch updates).
+
+21. Data Model
+1) User: id, auth_id, demographics (optional), locale, units, consent flags.
+2) BodyProfile: user_id, baseline attributes, posture_class, active_measurement_set_id.
+3) MeasurementSet: source_type, values_by_region, ci_by_region, timestamp, quality_score.
+4) AvatarModel: user_id, mesh_ref, param_coeffs, texture_ref, render_version.
+5) Garment: canonical garment record and static attributes.
+6) GarmentVariant: size/color variant with dimensions and stock references.
+7) WardrobeItem: user_id + garment/variant link + condition + wear_count.
+8) Outfit: item set, intent tag, score, saved state.
+9) Recommendation: candidate set, rank, rationale, context snapshot.
+10) RetailListing: retailer, availability, price, url, data_quality_score.
+11) FeedbackEvent: event_type, target_id, value, reason_tag, timestamp.
+12) FitAssessment: user_id, garment_variant_id, regional results, confidence, model_version.
+13) PreferenceProfile: explicit preferences + learned weights + exclusions.
+14) ScanSession: raw capture metadata, quality checks, failure reasons.
+15) BrandSizingProfile: brand-category fit priors, confidence, sample_size.
+
+Key relationships:
+- User 1:N MeasurementSet, WardrobeItem, Outfit, FeedbackEvent.
+- Garment 1:N GarmentVariant, RetailListing.
+- FitAssessment links User + GarmentVariant + MeasurementSet version.
+
+22. MVP Definition
+Included:
+- Mobile onboarding and profile.
+- Guided body capture with confidence-bounded measurement output.
+- Hybrid avatar viewer (coarse realism).
+- Wardrobe ingestion (manual + photo assist).
+- Canonical garment schema and normalization for limited categories.
+- Fit engine for tops/jackets/pants with regional explanations.
+- Outfit Studio (manual + auto rules).
+- Limited nearby + online listing integration with quality gating.
+- Feedback capture and basic personalization memory.
+
+Excluded:
+- Advanced cloth physics and dynamic drape.
+- Full multi-retailer deep inventory sync.
+- Full-size universal category coverage including footwear fit.
+- Enterprise API products.
+- Fully automated wardrobe ingestion from all receipts.
+
+Why exclusions are correct:
+- They reduce technical risk and data dependency while preserving core user value: better fit and better outfit decisions.
+
+23. Post-MVP Roadmap
+Phase 2 (6–12 months)
+- Goals: increase fit accuracy and wardrobe automation.
+- Capabilities: better brand sizing profiles, improved CV capture robustness, similarity search, order import connectors.
+- Dependencies: larger feedback dataset and integration contracts.
+- Outcomes: +15% fit confidence coverage, +20% weekly active usage.
+
+Phase 3 (12–18 months)
+- Goals: scale recommendation quality and commerce conversion.
+- Capabilities: contextual ranking models, expanded retailer network, improved posture-aware visualization, receipt parsing.
+- Dependencies: stable data pipelines, ML ops maturity.
+- Outcomes: reduced bad-fit purchase rate proxy by 25%, higher attach rate on recommended looks.
+
+Phase 4 (18+ months)
+- Goals: platform defensibility and B2B extension.
+- Capabilities: fit API for partners, cross-brand size intelligence products, advanced 3D rendering options.
+- Dependencies: legal/privacy framework and enterprise readiness.
+- Outcomes: B2B pilot revenue + sustained consumer retention.
+
+24. Team Requirements
+MVP minimum team (6–8 people):
+- 1 senior mobile engineer (RN + native bridge competence).
+- 1 backend engineer (APIs, data model, integrations).
+- 1 ML/CV engineer (measurement + fit models).
+- 1 3D/graphics engineer (avatar runtime and optimization).
+- 1 product designer (UX flows + design system).
+- 1 product/ops founder (prioritization, retailer ops, user research).
+- Optional shared: 1 full-stack/data engineer and 1 QA/release engineer.
+
+Role combination possible early:
+- Backend + data engineer.
+- ML + data science.
+- Founder can run PM + BizDev initially.
+
+25. Cost Drivers
+1) Engineering payroll (largest fixed cost).
+2) 3D/avatar asset and rendering pipeline development.
+3) ML/CV compute for training and inference.
+4) Cloud storage/CDN for media artifacts.
+5) Retail integration maintenance and feed QA.
+6) Data acquisition/labeling for fit and garment metadata.
+7) Recommendation/search infra at scale.
+8) Customer support for fit disputes and onboarding friction.
+9) Affiliate/commercial ops overhead.
+
+26. Risks & Failure Modes
+1) Inaccurate body capture
+- Why it matters: wrong fit advice destroys trust.
+- Mitigation: quality gates, confidence bands, manual overrides, periodic recalibration prompts.
+
+2) Poor retailer data
+- Why: missing dimensions degrade fit logic.
+- Mitigation: quality scoring, de-prioritize low-quality listings, partner with high-signal retailers first.
+
+3) Inconsistent garment sizing
+- Why: tagged sizes unreliable.
+- Mitigation: brand-category priors, user feedback loops, probabilistic normalization.
+
+4) Uncanny/untrustworthy avatar
+- Why: user disengagement and low credibility.
+- Mitigation: separate visual likeness from fit truth, offer style-focused visualization mode.
+
+5) Random-feeling recommendations
+- Why: weak retention.
+- Mitigation: rationale display, explicit preference controls, fast feedback loops.
+
+6) Overclaiming precision
+- Why: legal/trust risk.
+- Mitigation: uncertainty-first UX language, no deterministic promises.
+
+7) Privacy backlash
+- Why: sensitive body data.
+- Mitigation: explicit consent, encryption, deletion controls, data minimization.
+
+8) High CAC
+- Why: consumer fashion app market is crowded.
+- Mitigation: focus on measurable ROI (fewer bad purchases), referral loops via outfit utility.
+
+9) Weak retention
+- Why: one-time novelty risk.
+- Mitigation: daily utility hooks (weather looks, wardrobe planning, rewear intelligence).
+
+27. Validation Strategy
+Pre-scale validation plan:
+1) User interviews (n=40 target segment mix)
+- Measure onboarding friction, trust thresholds, and explanation clarity.
+
+2) Pilot wardrobe tests (n=100)
+- Track time-to-first-useful-outfit and weekly outfit saves.
+
+3) Fit accuracy benchmark
+- Compare predicted vs reported fit outcome by region for controlled garment set.
+- Target: >70% correct directional fit flags in MVP for supported categories.
+
+4) Purchase confidence tests
+- A/B compare confidence to buy with/without fit explanation cards.
+
+5) Return-rate proxy metrics
+- Use self-reported “would return” and post-purchase satisfaction when direct returns unavailable.
+
+6) Recommendation satisfaction
+- Measure save rate, wear rate, and explicit thumbs with reason tags.
+
+28. Monetization Strategy
+Primary:
+- Premium subscription for advanced fit diagnostics, unlimited outfit generation, and enhanced personalization.
+
+Secondary:
+- Affiliate commission on recommended purchases where trust criteria are met.
+
+Later:
+- Retailer SaaS/API fit intelligence.
+- Privacy-safe aggregated brand sizing insights.
+
+What not to do:
+- No paid placements that outrank better-fit items.
+- No ad-like recommendation feed that erodes trust.
+
+29. Defensibility
+Realistic moats:
+1) Body-fit feedback loop: longitudinal measurement + outcome data.
+2) Personal wardrobe graph with usage and pairing intelligence.
+3) Cross-brand fit normalization refined by user outcomes.
+4) Explainable personalization memory improving over time.
+5) Proprietary structured garment dataset and quality scores.
+6) Brand trust from honest uncertainty communication.
+
+Non-moats to avoid assuming:
+- Generic avatar rendering alone.
+- Commodity LLM wrapper without data advantage.
+
+30. Implementation Phases
+Phase A: Foundation (0–3 months)
+- Engineering: auth, core schema, onboarding, scan pipeline MVP.
+- Data: garment schema v1, brand prior bootstrap.
+- UX: setup flow, confidence language system.
+- Infra: CI/CD, logging, storage, analytics events.
+- Validation: usability and capture reliability tests.
+
+Phase B: Core Utility (3–6 months)
+- Engineering: fit engine v1, wardrobe module, outfit studio.
+- Data: listing normalization pipeline, quality scoring.
+- UX: fit explanation screens, comparison UI.
+- Infra: search index, caching, admin QA console.
+- Validation: fit directional accuracy pilot.
+
+Phase C: Commerce + Learning (6–12 months)
+- Engineering: nearby discovery, feedback learning loops.
+- Data: retailer adapters, improved priors.
+- UX: recommendation rationale and controls.
+- Infra: model versioning and feature store basics.
+- Validation: conversion confidence and retention cohorts.
+
+Phase D: Scale + B2B (12+ months)
+- Engineering: API productization, advanced ranking.
+- Data: larger partner feeds, governance.
+- UX: pro insights and deeper closet planning.
+- Infra: multi-tenant controls, SLA monitoring.
+- Validation: enterprise pilots + consumer retention lift.
+
+31. Immediate Build Plan
+A) 30-day plan
+Deliverables:
+1) Product requirements doc with MVP acceptance criteria.
+2) Data schema v1 (entities in Section 21) and migration scripts.
+3) Mobile app skeleton (auth, nav, placeholder screens).
+4) Capture flow prototype with quality checks and scan session logging.
+5) Garment schema + manual wardrobe entry UI.
+6) Fit engine rules draft for 3 categories.
+7) Analytics event taxonomy.
+
+B) 90-day plan
+Deliverables:
+1) End-to-end alpha: onboarding -> scan -> avatar -> wardrobe -> fit card -> outfit suggestions.
+2) Retail listing ingestion for 2–3 sources with quality gating.
+3) Fit explanation API with regional outputs and confidence scores.
+4) Outfit generator v1 (rules + preference weighting).
+5) Internal admin dashboard for data QA and fit rule tuning.
+6) Pilot test instrumentation and dashboards.
+
+C) First prototype plan (4–6 weeks)
+Deliverables:
+1) Clickable UX prototype (Figma) of primary flows.
+2) Functional technical prototype with mocked garment data.
+3) Demonstration of two fit scenarios (good fit vs sleeve-short mismatch).
+4) Basic avatar viewer with neutral pose and rotate.
+
+D) First production architecture milestone (by month 4)
+Deliverables:
+1) Deployed mobile beta pipeline (TestFlight + Play internal).
+2) Production-grade backend with auth, PostgreSQL, object storage, and monitoring.
+3) Event pipeline to warehouse with daily QA checks.
+4) Incident playbook for scan failures and data correction support.
+
+32. Open Questions Requiring Research
+1) What measurement error distribution is achievable across low/mid/high-end phone cameras?
+2) What fit error tolerance is acceptable by category (e.g., jackets vs tees vs pants)?
+3) How much retailer coverage can be achieved via APIs vs manual ingestion in first 6 months?
+4) Which capture flow length maximizes completion without degrading data quality?
+5) Does user trust depend more on avatar realism or fit explanation clarity?
+6) What minimum garment metadata set yields useful fit predictions?
+7) How reliable is self-reported fit feedback as model training signal?
+8) What privacy UX patterns best increase consent completion for body data?
+9) Which recommendation objective best predicts retention: saves, wears, or purchases?
+10) At what scale does B2B API opportunity justify dedicated roadmap branch?
